@@ -33,6 +33,29 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+        .app-watermark {
+            position: fixed;
+            right: 16px;
+            bottom: 10px;
+            z-index: 9999;
+            font-family: 'Plus Jakarta Sans', serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            color: #7A726A;
+            opacity: 0.45;
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+    <div class="app-watermark">Developed by Group One</div>
+    """,
+    unsafe_allow_html=True,
+)
+
 # --------------------------------------------------
 # 2. Colour Theme & Typography
 # --------------------------------------------------
@@ -1692,6 +1715,68 @@ with tab2:
     with tx_card:
         st.markdown(
             """
+            <style>
+                .st-key-tx_search_btn button {
+                    background-color: #C86D51;
+                    color: #FAF7F2;
+                    border: 1px solid #C86D51;
+                    font-family: 'Plus Jakarta Sans', sans-serif;
+                    font-size: 13px;
+                    font-weight: 500;
+                    border-radius: 8px;
+                    transition: background-color 0.15s ease, border-color 0.15s ease;
+                }
+                .st-key-tx_search_btn button:hover {
+                    background-color: #4A7C75;
+                    border-color: #231F20;
+                    color: #FAF7F2;
+                }
+                
+                .st-key-tx_clear_btn button {
+                    min-height: 28px !important;
+                    height: 28px !important;
+                    width: 30px !important;
+                    padding: 0 !important;
+                    font-size: 12px !important;
+                    line-height: 1 !important;
+                    border-radius: 8px !important;
+                    background-color: #EAD0AE !important;
+                    color: #7A726A !important;
+                }
+                .st-key-tx_clear_btn button:hover:not(:disabled) {
+                    background-color: #C86D51 !important;
+                    color: #231F20 !important;
+                }
+
+                div[data-testid="stColumn"]:has(input[aria-label="Sort by"]) [data-rac][role="group"],
+                div[data-testid="stColumn"]:has(input[aria-label="Order"]) [data-rac][role="group"] {
+                    background-color: #FFFFFF !important;
+                    border: 1px solid #EAD0AE !important;
+                    border-radius: 8px !important;
+                    min-height: 34px !important;
+                    height: 34px !important;
+                    padding: 0 8px !important;
+                }
+
+                div[data-testid="stColumn"]:has(input[aria-label="Sort by"]) input,
+                div[data-testid="stColumn"]:has(input[aria-label="Order"]) input {
+                    font-family: 'Plus Jakarta Sans', sans-serif !important;
+                    font-size: 11.5px !important;
+                    color: #231F20 !important;
+                    line-height: 1.2 !important;
+                }
+
+                div[data-testid="stColumn"]:has(input[aria-label="Sort by"]) button[aria-label="Open"],
+                div[data-testid="stColumn"]:has(input[aria-label="Order"]) button[aria-label="Open"] {
+                    color: #7A726A !important;
+                }
+
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            """
             <div style="margin-bottom:12px;">
                 <div style="font-family:'Fraunces',Georgia,serif; font-size:18px; font-weight:700; color:#231F20; line-height:1.2;">Transaction List</div>
                 <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:300; color:#8A8178; letter-spacing:0.01em;">Search, sort, and inspect individual order details</div>
@@ -1700,8 +1785,19 @@ with tab2:
             unsafe_allow_html=True,
         )
 
-        # Controls row: Search + Sort By + Sort Order
-        ctrl_search, ctrl_sort, ctrl_dir = st.columns([2.2, 1.1, 0.9], gap="small")
+        # Controls row: Search + Clear (×) + Search Button + Sort By + Sort Order
+        ctrl_search, ctrl_btn, ctrl_sort, ctrl_dir, ctrl_clear = st.columns(
+            [2.2, 0.45, 0.7, 0.7, 0.22], gap="xsmall", vertical_alignment="center",
+        )
+
+        if "tx_applied_query" not in st.session_state:
+            st.session_state["tx_applied_query"] = ""
+        if "tx_search" not in st.session_state:
+            st.session_state["tx_search"] = ""
+
+        def _clear_tx_search():
+            st.session_state["tx_search"] = ""
+            st.session_state["tx_applied_query"] = ""
 
         with ctrl_search:
             search_query = st.text_input(
@@ -1710,6 +1806,28 @@ with tab2:
                 label_visibility="collapsed",
                 key="tx_search",
             )
+
+        with ctrl_clear:
+            st.button(
+                "✕",
+                key="tx_clear_btn",
+                help="Clear search",
+                use_container_width=True,
+                on_click=_clear_tx_search,
+                disabled=not bool(st.session_state.get("tx_search", "").strip()),
+            )
+
+        with ctrl_btn:
+            search_clicked = st.button(
+                "Search",
+                key="tx_search_btn",
+                type="primary",
+                use_container_width=True,
+            )
+
+        if search_clicked:
+            st.session_state["tx_applied_query"] = (search_query or "").strip()
+
 
         with ctrl_sort:
             sort_option = st.selectbox(
@@ -1734,8 +1852,8 @@ with tab2:
         tx_df["order_date"] = pd.to_datetime(tx_df["order_date"], errors="coerce")
 
         # Apply search filter across key text columns
-        if search_query and search_query.strip():
-            q = search_query.strip()
+        q = st.session_state["tx_applied_query"]
+        if q:
             search_cols = [
                 c for c in [
                     "order_id",
@@ -1757,7 +1875,7 @@ with tab2:
         # Apply sorting
         sort_col_map = {
             "Order Date": "order_date",
-            "Sales": "sales",
+            "Total Sales": "sales",
             "Ship Date": "ship_date"
         }
         sort_col = sort_col_map[sort_option]
