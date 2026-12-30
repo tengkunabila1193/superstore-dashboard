@@ -38,8 +38,7 @@ st.markdown(
     <style>
         .app-watermark {
             position: fixed;
-            right: 16px;
-            bottom: 10px;
+            top: 56px; right: 16px;
             z-index: 9999;
             font-family: 'Plus Jakarta Sans', serif;
             font-size: 11px;
