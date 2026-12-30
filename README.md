@@ -3,7 +3,8 @@
 Interactive retail sales and forecasting dashboard built with Streamlit, Plotly, and SQLite.
 
 ## Live Demo
-Add your Streamlit Community Cloud URL here once deployed.
+Streamlit Community Cloud URL:
+https://superstore-dashboard-sales-forecast.streamlit.app
 
 ## Local Setup
 ```bash
