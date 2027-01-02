@@ -188,11 +188,35 @@ st.markdown(
         font-weight: 600;
         margin-top: 0.5rem;
     }
+    [data-testid="stSidebar"] .stButton > button {
+        background-color: #FFFFFF;
+        color: #C86D51;
+        border: 1px solid #DFD7CC;
+        border-radius: 8px;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    [data-testid="stSidebar"] .stButton > button:hover {
+        background-color: #C86D51;
+        color: #FFFFFF;
+        border-color: #2E4057;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:hover {
+        border-color: #C86D51;
+        background-color: #F2ECE4;
+    }
+    [data-testid="stSidebar"] .stMultiSelect > div > div:hover,
+    [data-testid="stSidebar"] .stDateInput > div > div:hover {
+        border-color: #2E4057;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
 )
-
 with st.sidebar:
     st.markdown('<div class="sb-title">Dashboard Controls</div>', unsafe_allow_html=True)
     st.markdown('<div class="sb-section">DATA</div>', unsafe_allow_html=True)
